@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My World Bird Sounds Soundboard</title>
+  <title>Bird Songs from My Travels</title>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -74,7 +74,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 132px;
+      min-height: 142px;
     }
     .card:hover {
       transform: translateY(-2px);
@@ -85,12 +85,22 @@
       background: var(--accent-soft);
       box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
     }
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
     .badge {
-      display: inline-block;
       font-size: 0.78rem;
       font-weight: 600;
       color: var(--accent);
-      margin-bottom: 6px;
+    }
+    .date {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
     }
     .title {
       font-size: 1.05rem;
@@ -173,7 +183,7 @@
 <body>
   <div class="container">
     <header>
-      <h1>My World Bird Sounds Soundboard</h1>
+      <h1>Bird Songs from My Travels</h1>
       <p class="subtitle">Click any country or location card to play its bird sound recording directly from this folder.</p>
     </header>
 
@@ -199,17 +209,19 @@
     const sounds = [
       {
         id: 1,
-        country: "South Korea",
-        region: "Gaepo-dong, Seoul",
-        title: "Gaepo Gyeongnam Dawn Birds",
+        country: "Korea",
+        region: "Seoul",
+        date: "2022 March 22",
+        title: "Dawn birds in Korea",
         file: "개포경남 새벽 새소리.m4a",
         desc: "Clear, high-pitched chirping recorded during quiet dawn hours."
       },
       {
         id: 2,
-        country: "South Korea",
-        region: "Gaepo-dong, Seoul",
-        title: "Gaepo Gyeongnam Bldg 6, Unit 203",
+        country: "Korea",
+        region: "Seoul",
+        date: "2022 March 24",
+        title: "Birds in Korea",
         file: "개포경남 6동 203호 새소리.m4a",
         desc: "Distant, repetitive loud calls mixed with short nearby bird sounds."
       },
@@ -217,6 +229,7 @@
         id: 3,
         country: "United States",
         region: "LA / UCLA",
+        date: "2026 Feb 09",
         title: "UCLA Campus Birds",
         file: "UCLA 새소리.m4a",
         desc: "Outdoor campus bird calls with background conversation."
@@ -225,7 +238,8 @@
         id: 4,
         country: "Singapore",
         region: "Singapore",
-        title: "Singapore Birds",
+        date: "2025 Jan 03",
+        title: "Birds in Singapore",
         file: "Singapore birds.m4a",
         desc: "Long, clear tropical and urban birdsong over soft ambient noise."
       },
@@ -233,6 +247,7 @@
         id: 5,
         country: "Spain",
         region: "San Sebastián",
+        date: "2025 April 04",
         title: "Birds in San Sebastián-Donostia",
         file: "Birds in San Sebastian-Donostia.m4a",
         desc: "Bird sounds captured amid city street ambiance in San Sebastián."
@@ -241,6 +256,7 @@
         id: 6,
         country: "France",
         region: "Luz-Saint-Sauveur",
+        date: "2025 April 05",
         title: "Birds in Luz-Saint-Sauveur",
         file: "Birds luz saint saveur.m4a",
         desc: "Crisp, repetitive high-pitched calls in a calm outdoor setting."
@@ -249,15 +265,17 @@
         id: 7,
         country: "France",
         region: "Cirque de Gavarnie",
+        date: "2025 April 05",
         title: "Birds at Cirque de Gavarnie",
         file: "Birds cirque de gavarnie.m4a",
         desc: "Layered mountain bird chirps with varied tones in nature."
       },
       {
         id: 8,
-        country: "Unknown",
-        region: "March 2023",
-        title: "Morning Birds (March 2023)",
+        country: "Korea",
+        region: "Seoul",
+        date: "2023 March 11",
+        title: "Birds in Korea",
         file: "Morning birds 2023 march.m4a",
         desc: "Steady, lingering morning bird calls over low ambient noise."
       },
@@ -265,6 +283,7 @@
         id: 9,
         country: "United States",
         region: "Death Valley",
+        date: "2026 Feb 14",
         title: "Birds at Death Valley",
         file: "Birds at Death valley.m4a",
         desc: "Sharp bird cries mixed with English conversation and background chatter."
@@ -348,7 +367,10 @@
 
         card.innerHTML = `
           <div>
-            <span class="badge">${sound.country} · ${sound.region}</span>
+            <div class="badge-row">
+              <span class="badge">${sound.country}, ${sound.region}</span>
+              <span class="date">${sound.date}</span>
+            </div>
             <h3 class="title">${sound.title}</h3>
             <p class="desc">${sound.desc}</p>
           </div>
