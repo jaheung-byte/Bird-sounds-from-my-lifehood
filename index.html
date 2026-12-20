@@ -214,7 +214,7 @@
         region: "Seoul",
         date: "2022 March 22",
         title: "Dawn birds in Korea",
-        file: "Gaepo birds.m4a",
+        file: "Gaepo_birds.m4a",
         desc: "Clear, high-pitched chirping recorded during quiet dawn hours."
       },
       {
@@ -235,3 +235,197 @@
         file: "UCLA bird song.m4a",
         desc: "Outdoor campus bird calls with background conversation."
       },
+      {
+        id: 4,
+        country: "Singapore",
+        region: "Singapore",
+        date: "2025 Jan 03",
+        title: "Birds in Singapore",
+        file: "Singapore birds.m4a",
+        desc: "Long, clear tropical and urban birdsong over soft ambient noise."
+      },
+      {
+        id: 5,
+        country: "Spain",
+        region: "San Sebastián",
+        date: "2025 April 04",
+        title: "Birds in San Sebastián-Donostia",
+        file: "Birds in San Sebastian-Donostia.m4a",
+        desc: "Bird sounds captured amid city street ambiance in San Sebastián."
+      },
+      {
+        id: 6,
+        country: "France",
+        region: "Luz-Saint-Sauveur",
+        date: "2025 April 05",
+        title: "Birds in Luz-Saint-Sauveur",
+        file: "Birds luz saint saveur.m4a",
+        desc: "Crisp, repetitive high-pitched calls in a calm outdoor setting."
+      },
+      {
+        id: 7,
+        country: "France",
+        region: "Cirque de Gavarnie",
+        date: "2025 April 05",
+        title: "Birds at Cirque de Gavarnie",
+        file: "Birds cirque de gavarnie.m4a",
+        desc: "Layered mountain bird chirps with varied tones in nature."
+      },
+      {
+        id: 8,
+        country: "Korea",
+        region: "Seoul",
+        date: "2023 March 11",
+        title: "Birds in Korea",
+        file: "Morning birds 2023 march.m4a",
+        desc: "Steady, lingering morning bird calls over low ambient noise."
+      },
+      {
+        id: 9,
+        country: "United States",
+        region: "Death Valley",
+        date: "2026 Feb 14",
+        title: "Birds at Death Valley",
+        file: "Birds at Death valley.m4a",
+        desc: "Sharp bird cries mixed with English conversation and background chatter."
+      },
+      {
+        id: 10,
+        country: "Korea",
+        region: "Seoul",
+        date: "2021 Aug 05",
+        title: "Cicadas in Korea",
+        file: "Cicadas 2020.m4a",
+        desc: "Dense, steady chorus of summer cicadas recorded in Seoul."
+      },
+      {
+        id: 11,
+        country: "Korea",
+        region: "Seoul",
+        date: "2022 Aug 07",
+        title: "Cicadas in Korea",
+        file: "Cicadas 2021.m4a",
+        desc: "Crisp, pulsing summer cicada calls recorded in Seoul."
+      }
+    ];
+
+    const audio = new Audio();
+    audio.volume = 0.9;
+    let currentId = null;
+    let currentFilter = "All";
+    let isLoop = false;
+
+    const countries = ["All", ...new Set(sounds.map(s => s.country))];
+    const filtersEl = document.getElementById("filters");
+    const gridEl = document.getElementById("grid");
+    const nowPlayingEl = document.getElementById("nowPlaying");
+    const loopBtn = document.getElementById("loopBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const volumeSlider = document.getElementById("volumeSlider");
+
+    function renderFilters() {
+      filtersEl.innerHTML = "";
+      countries.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "filter-btn" + (c === currentFilter ? " active" : "");
+        btn.textContent = c;
+        btn.onclick = () => {
+          currentFilter = c;
+          renderFilters();
+          renderGrid();
+        };
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function stopAudio() {
+      audio.pause();
+      audio.currentTime = 0;
+      currentId = null;
+      nowPlayingEl.textContent = "Nothing playing";
+      renderGrid();
+    }
+
+    function togglePlay(sound, errorEl) {
+      if (currentId === sound.id && !audio.paused) {
+        audio.pause();
+        currentId = null;
+        nowPlayingEl.textContent = "Paused";
+        renderGrid();
+        return;
+      }
+
+      currentId = sound.id;
+      audio.loop = isLoop;
+      audio.src = encodeURI(sound.file);
+      audio.play().then(() => {
+        if (errorEl) errorEl.textContent = "";
+        nowPlayingEl.textContent = `Playing: ${sound.country} · ${sound.title}`;
+        renderGrid();
+      }).catch(() => {
+        currentId = null;
+        nowPlayingEl.textContent = "Playback failed (check filename or folder location)";
+        if (errorEl) {
+          errorEl.textContent = `Could not find "${sound.file}" in the same folder.`;
+        }
+        renderGrid();
+      });
+    }
+
+    function renderGrid() {
+      gridEl.innerHTML = "";
+      const list = currentFilter === "All" ? sounds : sounds.filter(s => s.country === currentFilter);
+
+      list.forEach(sound => {
+        const card = document.createElement("div");
+        const isPlaying = currentId === sound.id && !audio.paused;
+        card.className = "card" + (isPlaying ? " playing" : "");
+
+        const errorEl = document.createElement("div");
+        errorEl.className = "error-msg";
+
+        card.innerHTML = `
+          <div>
+            <div class="badge-row">
+              <span class="badge">${sound.country}, ${sound.region}</span>
+              <span class="date">${sound.date}</span>
+            </div>
+            <h3 class="title">${sound.title}</h3>
+            <p class="desc">${sound.desc}</p>
+          </div>
+          <div class="card-footer">
+            <span>${isPlaying ? "Click to pause" : "Click to play"}</span>
+            <span class="status">${isPlaying ? "Playing ●" : "Ready"}</span>
+          </div>
+        `;
+        card.appendChild(errorEl);
+        card.onclick = () => togglePlay(sound, errorEl);
+        gridEl.appendChild(card);
+      });
+    }
+
+    audio.addEventListener("ended", () => {
+      if (!isLoop) {
+        currentId = null;
+        nowPlayingEl.textContent = "Finished playing";
+        renderGrid();
+      }
+    });
+
+    loopBtn.onclick = () => {
+      isLoop = !isLoop;
+      audio.loop = isLoop;
+      loopBtn.textContent = isLoop ? "Loop ON" : "Loop OFF";
+      loopBtn.classList.toggle("active", isLoop);
+    };
+
+    stopBtn.onclick = stopAudio;
+    volumeSlider.oninput = (e) => {
+      audio.volume = Number(e.target.value);
+    };
+
+    renderFilters();
+    renderGrid();
+  </script>
+</body>
+</html>
