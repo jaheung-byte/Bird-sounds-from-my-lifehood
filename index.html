@@ -364,4 +364,68 @@
         renderGrid();
       }).catch(() => {
         currentId = null;
-        nowPlayingEl.textContent = "Playback
+        nowPlayingEl.textContent = "Playback failed (check filename or folder location)";
+        if (errorEl) {
+          errorEl.textContent = `Could not find "${sound.file}" in the same folder.`;
+        }
+        renderGrid();
+      });
+    }
+
+    function renderGrid() {
+      gridEl.innerHTML = "";
+      const list = currentFilter === "All" ? sounds : sounds.filter(s => s.country === currentFilter);
+
+      list.forEach(sound => {
+        const card = document.createElement("div");
+        const isPlaying = currentId === sound.id && !audio.paused;
+        card.className = "card" + (isPlaying ? " playing" : "");
+
+        const errorEl = document.createElement("div");
+        errorEl.className = "error-msg";
+
+        card.innerHTML = `
+          <div>
+            <div class="badge-row">
+              <span class="badge">${sound.country}, ${sound.region}</span>
+              <span class="date">${sound.date}</span>
+            </div>
+            <h3 class="title">${sound.title}</h3>
+            <p class="desc">${sound.desc}</p>
+          </div>
+          <div class="card-footer">
+            <span>${isPlaying ? "Click to pause" : "Click to play"}</span>
+            <span class="status">${isPlaying ? "Playing ●" : "Ready"}</span>
+          </div>
+        `;
+        card.appendChild(errorEl);
+        card.onclick = () => togglePlay(sound, errorEl);
+        gridEl.appendChild(card);
+      });
+    }
+
+    audio.addEventListener("ended", () => {
+      if (!isLoop) {
+        currentId = null;
+        nowPlayingEl.textContent = "Finished playing";
+        renderGrid();
+      }
+    });
+
+    loopBtn.onclick = () => {
+      isLoop = !isLoop;
+      audio.loop = isLoop;
+      loopBtn.textContent = isLoop ? "Loop ON" : "Loop OFF";
+      loopBtn.classList.toggle("active", isLoop);
+    };
+
+    stopBtn.onclick = stopAudio;
+    volumeSlider.oninput = (e) => {
+      audio.volume = Number(e.target.value);
+    };
+
+    renderFilters();
+    renderGrid();
+  </script>
+</body>
+</html>
