@@ -177,7 +177,8 @@
     .error-msg {
       color: #dc2626;
       font-size: 0.78rem;
-      margin-top: 4px;
+      margin-top: 8px;
+      word-break: break-all;
     }
   </style>
 </head>
@@ -314,6 +315,8 @@
     let currentId = null;
     let currentFilter = "All";
     let isLoop = false;
+    let lastErrorId = null;
+    let lastErrorMsg = "";
 
     const countries = ["All", ...new Set(sounds.map(s => s.country))];
     const filtersEl = document.getElementById("filters");
@@ -346,7 +349,7 @@
       renderGrid();
     }
 
-    function togglePlay(sound, errorEl) {
+    function togglePlay(sound) {
       if (currentId === sound.id && !audio.paused) {
         audio.pause();
         currentId = null;
@@ -355,19 +358,21 @@
         return;
       }
 
+      lastErrorId = null;
+      lastErrorMsg = "";
       currentId = sound.id;
       audio.loop = isLoop;
-      audio.src = encodeURI(sound.file);
+      audio.src = encodeURI(sound.file) + "?t=" + Date.now();
+      audio.load();
+
       audio.play().then(() => {
-        if (errorEl) errorEl.textContent = "";
         nowPlayingEl.textContent = `Playing: ${sound.country} · ${sound.title}`;
         renderGrid();
-      }).catch(() => {
+      }).catch((err) => {
         currentId = null;
-        nowPlayingEl.textContent = "Playback failed (check filename or folder location)";
-        if (errorEl) {
-          errorEl.textContent = `Could not find "${sound.file}" in the same folder.`;
-        }
+        lastErrorId = sound.id;
+        lastErrorMsg = `Error: ${err.name} — "${sound.file}"`;
+        nowPlayingEl.textContent = "Playback failed";
         renderGrid();
       });
     }
@@ -381,9 +386,6 @@
         const isPlaying = currentId === sound.id && !audio.paused;
         card.className = "card" + (isPlaying ? " playing" : "");
 
-        const errorEl = document.createElement("div");
-        errorEl.className = "error-msg";
-
         card.innerHTML = `
           <div>
             <div class="badge-row">
@@ -393,13 +395,15 @@
             <h3 class="title">${sound.title}</h3>
             <p class="desc">${sound.desc}</p>
           </div>
-          <div class="card-footer">
-            <span>${isPlaying ? "Click to pause" : "Click to play"}</span>
-            <span class="status">${isPlaying ? "Playing ●" : "Ready"}</span>
+          <div>
+            <div class="card-footer">
+              <span>${isPlaying ? "Click to pause" : "Click to play"}</span>
+              <span class="status">${isPlaying ? "Playing ●" : "Ready"}</span>
+            </div>
+            ${lastErrorId === sound.id ? `<div class="error-msg">${lastErrorMsg}</div>` : ""}
           </div>
         `;
-        card.appendChild(errorEl);
-        card.onclick = () => togglePlay(sound, errorEl);
+        card.onclick = () => togglePlay(sound);
         gridEl.appendChild(card);
       });
     }
