@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My World Bird Sounds Soundboard</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 100px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 20px;
+    }
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 132px;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+    .card.playing {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 0 0 12px;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .status {
+      color: var(--muted);
+    }
+    .card.playing .status {
+      color: var(--accent);
+    }
+    .player-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .player-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .now-playing {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ctrl-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .ctrl-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    input[type="range"] {
+      width: 90px;
+      accent-color: var(--accent);
+    }
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.78rem;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>My World Bird Sounds Soundboard</h1>
+      <p class="subtitle">Click any country or location card to play its bird sound recording directly from this folder.</p>
+    </header>
+
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="player-bar">
+    <div class="player-inner">
+      <div class="now-playing" id="nowPlaying">Nothing playing</div>
+      <div class="controls">
+        <button class="ctrl-btn" id="loopBtn">Loop OFF</button>
+        <button class="ctrl-btn" id="stopBtn">Stop</button>
+        <label style="font-size:0.82rem;color:#64748b;display:flex;align-items:center;gap:6px;">
+          Volume
+          <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.9" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sounds = [
+      {
+        id: 1,
+        country: "South Korea",
+        region: "Gaepo-dong, Seoul",
+        title: "Gaepo Gyeongnam Dawn Birds",
+        file: "개포경남 새벽 새소리.m4a",
+        desc: "Clear, high-pitched chirping recorded during quiet dawn hours."
+      },
+      {
+        id: 2,
+        country: "South Korea",
+        region: "Gaepo-dong, Seoul",
+        title: "Gaepo Gyeongnam Bldg 6, Unit 203",
+        file: "개포경남 6동 203호 새소리.m4a",
+        desc: "Distant, repetitive loud calls mixed with short nearby bird sounds."
+      },
+      {
+        id: 3,
+        country: "United States",
+        region: "LA / UCLA",
+        title: "UCLA Campus Birds",
+        file: "UCLA 새소리.m4a",
+        desc: "Outdoor campus bird calls with background conversation."
+      },
+      {
+        id: 4,
+        country: "Singapore",
+        region: "Singapore",
+        title: "Singapore Birds",
+        file: "Singapore birds.m4a",
+        desc: "Long, clear tropical and urban birdsong over soft ambient noise."
+      },
+      {
+        id: 5,
+        country: "Spain",
+        region: "San Sebastián",
+        title: "Birds in San Sebastián-Donostia",
+        file: "Birds in San Sebastian-Donostia.m4a",
+        desc: "Bird sounds captured amid city street ambiance in San Sebastián."
+      },
+      {
+        id: 6,
+        country: "France",
+        region: "Luz-Saint-Sauveur",
+        title: "Birds in Luz-Saint-Sauveur",
+        file: "Birds luz saint saveur.m4a",
+        desc: "Crisp, repetitive high-pitched calls in a calm outdoor setting."
+      },
+      {
+        id: 7,
+        country: "France",
+        region: "Cirque de Gavarnie",
+        title: "Birds at Cirque de Gavarnie",
+        file: "Birds cirque de gavarnie.m4a",
+        desc: "Layered mountain bird chirps with varied tones in nature."
+      },
+      {
+        id: 8,
+        country: "Unknown",
+        region: "March 2023",
+        title: "Morning Birds (March 2023)",
+        file: "Morning birds 2023 march.m4a",
+        desc: "Steady, lingering morning bird calls over low ambient noise."
+      },
+      {
+        id: 9,
+        country: "United States",
+        region: "Death Valley",
+        title: "Birds at Death Valley",
+        file: "Birds at Death valley.m4a",
+        desc: "Sharp bird cries mixed with English conversation and background chatter."
+      }
+    ];
+
+    const audio = new Audio();
+    audio.volume = 0.9;
+    let currentId = null;
+    let currentFilter = "All";
+    let isLoop = false;
+
+    const countries = ["All", ...new Set(sounds.map(s => s.country))];
+    const filtersEl = document.getElementById("filters");
+    const gridEl = document.getElementById("grid");
+    const nowPlayingEl = document.getElementById("nowPlaying");
+    const loopBtn = document.getElementById("loopBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const volumeSlider = document
