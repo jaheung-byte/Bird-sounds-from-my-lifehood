@@ -283,4 +283,108 @@
     const nowPlayingEl = document.getElementById("nowPlaying");
     const loopBtn = document.getElementById("loopBtn");
     const stopBtn = document.getElementById("stopBtn");
-    const volumeSlider = document
+    const volumeSlider = document.getElementById("volumeSlider");
+
+    function renderFilters() {
+      filtersEl.innerHTML = "";
+      countries.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "filter-btn" + (c === currentFilter ? " active" : "");
+        btn.textContent = c;
+        btn.onclick = () => {
+          currentFilter = c;
+          renderFilters();
+          renderGrid();
+        };
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function stopAudio() {
+      audio.pause();
+      audio.currentTime = 0;
+      currentId = null;
+      nowPlayingEl.textContent = "Nothing playing";
+      renderGrid();
+    }
+
+    function togglePlay(sound, errorEl) {
+      if (currentId === sound.id && !audio.paused) {
+        audio.pause();
+        currentId = null;
+        nowPlayingEl.textContent = "Paused";
+        renderGrid();
+        return;
+      }
+
+      currentId = sound.id;
+      audio.loop = isLoop;
+      audio.src = encodeURI(sound.file);
+      audio.play().then(() => {
+        if (errorEl) errorEl.textContent = "";
+        nowPlayingEl.textContent = `Playing: ${sound.country} · ${sound.title}`;
+        renderGrid();
+      }).catch(() => {
+        currentId = null;
+        nowPlayingEl.textContent = "Playback failed (check filename or folder location)";
+        if (errorEl) {
+          errorEl.textContent = `Could not find "${sound.file}" in the same folder.`;
+        }
+        renderGrid();
+      });
+    }
+
+    function renderGrid() {
+      gridEl.innerHTML = "";
+      const list = currentFilter === "All" ? sounds : sounds.filter(s => s.country === currentFilter);
+
+      list.forEach(sound => {
+        const card = document.createElement("div");
+        const isPlaying = currentId === sound.id && !audio.paused;
+        card.className = "card" + (isPlaying ? " playing" : "");
+
+        const errorEl = document.createElement("div");
+        errorEl.className = "error-msg";
+
+        card.innerHTML = `
+          <div>
+            <span class="badge">${sound.country} · ${sound.region}</span>
+            <h3 class="title">${sound.title}</h3>
+            <p class="desc">${sound.desc}</p>
+          </div>
+          <div class="card-footer">
+            <span>${isPlaying ? "Click to pause" : "Click to play"}</span>
+            <span class="status">${isPlaying ? "Playing ●" : "Ready"}</span>
+          </div>
+        `;
+        card.appendChild(errorEl);
+        card.onclick = () => togglePlay(sound, errorEl);
+        gridEl.appendChild(card);
+      });
+    }
+
+    audio.addEventListener("ended", () => {
+      if (!isLoop) {
+        currentId = null;
+        nowPlayingEl.textContent = "Finished playing";
+        renderGrid();
+      }
+    });
+
+    loopBtn.onclick = () => {
+      isLoop = !isLoop;
+      audio.loop = isLoop;
+      loopBtn.textContent = isLoop ? "Loop ON" : "Loop OFF";
+      loopBtn.classList.toggle("active", isLoop);
+    };
+
+    stopBtn.onclick = stopAudio;
+    volumeSlider.oninput = (e) => {
+      audio.volume = Number(e.target.value);
+    };
+
+    renderFilters();
+    renderGrid();
+  </script>
+</body>
+</html>
